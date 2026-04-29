@@ -1,0 +1,54 @@
+<div class="empresa-container">
+  <div class="empresa-header">
+    <div>
+      <h2>Conceptos de Gasto</h2>
+      <p class="subtitulo">Listado de conceptos de gasto registrados en el sistema</p>
+    </div>
+
+    <div class="contador">
+      Total: <span>{{ conceptosGasto.length }}</span>
+    </div>
+  </div>
+
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando conceptos de gasto...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtroNombre" placeholder="Buscar por código o nombre" />
+    </div>
+
+    <br />
+
+    <table *ngIf="!cargando && conceptosGasto.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let concepto of conceptosGastoFiltrados">
+          <td>{{ concepto.conceptoGastoId }}</td>
+          <td>{{ concepto.codigo }}</td>
+          <td>{{ concepto.nombre }}</td>
+          <td>
+            <span
+              class="estado"
+              [class.activa]="concepto.activo"
+              [class.inactiva]="!concepto.activo"
+            >
+              {{ concepto.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && conceptosGasto.length === 0" class="mensaje">
+      No hay conceptos de gasto registrados.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,58 @@
+<div class="empresa-container">
+  <div class="empresa-header">
+    <div>
+      <h2>Empresas</h2>
+      <p class="subtitulo">Listado de empresas registradas en el sistema</p>
+    </div>
+
+    <div class="contador">
+      Total: <span>{{ empresas.length }}</span>
+    </div>
+  </div>
+
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando empresas...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtroRazonSocial" placeholder="Buscar por razón social"/>
+    </div>
+
+    <br>
+
+    <table *ngIf="empresas.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Razón social</th>
+          <th>RUT</th>
+          <th>DV</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let empresa of empresasFiltradas">
+          <td>{{ empresa.codigoEmpresa }}</td>
+          <td>{{ empresa.nombre }}</td>
+          <td>{{ empresa.razonSocial }}</td>
+          <td>{{ empresa.rutNumero }}</td>
+          <td>{{ empresa.rutDv }}</td>
+          <td>
+            <span
+              class="estado"
+              [class.activa]="empresa.activa"
+              [class.inactiva]="!empresa.activa"
+            >
+              {{ empresa.activa ? 'Activa' : 'Inactiva' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && empresas.length === 0" class="mensaje">
+      No hay empresas registradas.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,176 @@
+<div class="empresa-container">
+  <div class="empresa-header">
+    <div>
+      <h2>Editar Orden de Compra #{{ ocId }}</h2>
+      <p class="subtitulo">Modifique los datos de la orden de compra</p>
+    </div>
+  </div>
+
+  <div class="empresa-card">
+
+    <p *ngIf="cargando" class="mensaje">Cargando datos...</p>
+    <p *ngIf="errorCarga" class="mensaje error">{{ errorCarga }}</p>
+
+    <ng-container *ngIf="!cargando && !errorCarga">
+
+      <p *ngIf="error" class="mensaje error">{{ error }}</p>
+      <p *ngIf="exito" class="mensaje exito">Orden de compra actualizada exitosamente. Redirigiendo...</p>
+
+      <form (ngSubmit)="guardar()" #ocForm="ngForm">
+
+        <div class="form-grid">
+
+          <!-- Empresa -->
+          <div class="form-group">
+            <label for="empresaCodigo">Empresa <span class="requerido">*</span></label>
+            <div class="input-con-nombre">
+              <input
+                type="text"
+                id="empresaCodigo"
+                name="empresaCodigo"
+                [(ngModel)]="empresaCodigo"
+                (ngModelChange)="onEmpresaCodigoChange($event)"
+                placeholder="Código"
+                autocomplete="off"
+                class="input-codigo"
+                required
+              />
+              <span class="nombre-display" [class.encontrado]="empresaEncontrada">
+                {{ empresaEncontrada ? empresaEncontrada.razonSocial : 'Sin coincidencia' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Tipo OC -->
+          <div class="form-group">
+            <label for="tipoOc">Tipo OC <span class="requerido">*</span></label>
+            <select id="tipoOc" name="tipoOcId" [(ngModel)]="tipoOcId" required>
+              <option [ngValue]="0" disabled>Seleccione un tipo</option>
+              <option *ngFor="let tipo of tiposOc" [ngValue]="tipo.tipoOcId">
+                {{ tipo.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Fecha Emisión -->
+          <div class="form-group">
+            <label for="fechaEmision">Fecha <span class="requerido">*</span></label>
+            <input
+              type="date"
+              id="fechaEmision"
+              name="fechaEmision"
+              [(ngModel)]="fechaEmision"
+              required
+            />
+          </div>
+
+          <!-- Solicitado por -->
+          <div class="form-group">
+            <label for="usuarioSolicitante">Solicitado por <span class="requerido">*</span></label>
+            <select id="usuarioSolicitante" name="usuarioSolicitanteId" [(ngModel)]="usuarioSolicitanteId" required>
+              <option [ngValue]="0" disabled>Seleccione un usuario</option>
+              <option *ngFor="let usuario of usuarios" [ngValue]="usuario.usuarioId">
+                {{ usuario.nombre }} {{ usuario.apellido }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Proveedor -->
+          <div class="form-group">
+            <label for="proveedorRut">Proveedor <span class="requerido">*</span></label>
+            <div class="input-con-nombre">
+              <input
+                type="text"
+                id="proveedorRut"
+                name="proveedorRut"
+                [(ngModel)]="proveedorRut"
+                (ngModelChange)="onProveedorRutChange($event)"
+                placeholder="RUT"
+                autocomplete="off"
+                class="input-codigo"
+                required
+              />
+              <span class="nombre-display" [class.encontrado]="proveedorEncontrado">
+                {{ proveedorEncontrado ? proveedorEncontrado.razonSocial : 'Sin coincidencia' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Contacto Proveedor -->
+          <div class="form-group">
+            <label for="proveedorContacto">Contacto proveedor</label>
+            <select
+              id="proveedorContacto"
+              name="proveedorContactoId"
+              [(ngModel)]="proveedorContactoId"
+              [disabled]="!proveedorId || contactos.length === 0"
+            >
+              <option [ngValue]="undefined">Sin contacto</option>
+              <option *ngFor="let contacto of contactos" [ngValue]="contacto.proveedorContactoId">
+                {{ contacto.contacto.nombres }} {{ contacto.contacto.apellidos }}
+              </option>
+            </select>
+            <small *ngIf="proveedorId && contactos.length === 0">
+              Este proveedor no tiene contactos registrados
+            </small>
+          </div>
+
+          <!-- Condición de Compra -->
+          <div class="form-group">
+            <label for="condicionCompra">Condición de compra <span class="requerido">*</span></label>
+            <select id="condicionCompra" name="condicionCompraId" [(ngModel)]="condicionCompraId" required>
+              <option [ngValue]="0" disabled>Seleccione una condición</option>
+              <option *ngFor="let cond of condicionesCompra" [ngValue]="cond.condicionCompraId">
+                {{ cond.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Moneda -->
+          <div class="form-group">
+            <label for="moneda">Moneda <span class="requerido">*</span></label>
+            <select id="moneda" name="monedaId" [(ngModel)]="monedaId" required>
+              <option [ngValue]="0" disabled>Seleccione una moneda</option>
+              <option *ngFor="let mon of monedas" [ngValue]="mon.monedaId">
+                {{ mon.codigo }} - {{ mon.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Centro de Gestión -->
+          <div class="form-group">
+            <label for="centroGestion">Centro de gestión <span class="requerido">*</span></label>
+            <select id="centroGestion" name="centroGestionId" [(ngModel)]="centroGestionId" required>
+              <option [ngValue]="0" disabled>Seleccione un centro</option>
+              <option *ngFor="let centro of centrosGestion" [ngValue]="centro.centroGestionId">
+                {{ centro.codigo }} - {{ centro.nombre }}
+              </option>
+            </select>
+          </div>
+
+
+          <!-- Estado -->
+          <div class="form-group">
+            <label for="estadoOc">Estado <span class="requerido">*</span></label>
+            <select id="estadoOc" name="estadoOcId" [(ngModel)]="estadoOcId" required>
+              <option [ngValue]="0" disabled>Seleccione un estado</option>
+              <option *ngFor="let estado of estadosOc" [ngValue]="estado.estadoOcId">
+                {{ estado.nombre }}
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-acciones">
+          <button type="button" class="btn-cancelar" (click)="cancelar()">Cancelar</button>
+          <button type="submit" class="btn-guardar" [disabled]="ocForm.invalid || guardando">
+            {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </div>
+
+      </form>
+
+    </ng-container>
+  </div>
+</div>

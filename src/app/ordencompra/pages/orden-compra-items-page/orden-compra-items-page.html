@@ -1,0 +1,345 @@
+<div class="empresa-container">
+
+  <div class="empresa-header">
+    <div>
+      <h2>Ítems — OC #{{ ocId }}</h2>
+      <p class="subtitulo">{{ oc ? (oc.proveedor?.razonSocial ?? '') + ' · ' + (oc.tipoOc?.nombre ?? '') : 'Cargando...' }}</p>
+    </div>
+    <div class="header-acciones">
+      <a routerLink="/ordenes-compra" class="btn-volver">← Volver a OC</a>
+    </div>
+  </div>
+
+  <!-- Tabla de ítems -->
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando ítems...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <table *ngIf="!cargando && items.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>Nro</th>
+          <th>Producto</th>
+          <th>Descripción</th>
+          <th>Imputación</th>
+          <th>Proyecto</th>
+          <th>Cant.</th>
+          <th>Precio Unit.</th>
+          <th>Desc.%</th>
+          <th>Neto</th>
+          <th>IVA</th>
+          <th>Total</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of items">
+          <td>{{ item.nroLinea }}</td>
+          <td>{{ item.producto?.productoNombre ?? '—' }}</td>
+          <td>{{ item.descripcion }}</td>
+          <td>{{ imputacionItem(item) }}</td>
+          <td>{{ item.proyecto?.proyectoNombre ?? '—' }}</td>
+          <td>{{ item.cantidad | number:'1.0-3' }}</td>
+          <td>{{ item.precioUnitario | number:'1.2-2' }}</td>
+          <td>{{ item.descuentoPorcentaje | number:'1.2-2' }}%</td>
+          <td>{{ item.subtotalNeto | number:'1.2-2' }}</td>
+          <td>{{ item.subtotalIva | number:'1.2-2' }}</td>
+          <td>{{ item.subtotalTotal | number:'1.2-2' }}</td>
+          <td class="acciones-col">
+            <button class="btn-editar" (click)="editarItem(item)">Editar</button>
+            <button class="btn-eliminar" (click)="confirmarEliminar(item)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="8" style="text-align:right">Totales:</td>
+          <td>{{ totalSubtotalNeto | number:'1.2-2' }}</td>
+          <td>{{ totalSubtotalIva | number:'1.2-2' }}</td>
+          <td>{{ totalSubtotalTotal | number:'1.2-2' }}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p *ngIf="!cargando && !error && items.length === 0" class="mensaje">
+      No hay ítems registrados para esta orden de compra.
+    </p>
+  </div>
+
+  <!-- Acciones post-primer ítem -->
+  <div class="acciones-oc-card" *ngIf="!cargando && items.length > 0 && !itemEditando">
+    <div class="acciones-oc-info">
+      <span class="acciones-oc-icono">✓</span>
+      <div>
+        <p class="acciones-oc-titulo">OC con {{ items.length }} ítem{{ items.length > 1 ? 's' : '' }}</p>
+        <p class="acciones-oc-subtitulo">¿Deseas finalizar o agregar otro ítem?</p>
+      </div>
+    </div>
+    <div class="acciones-oc-botones">
+      <button class="btn-agregar-item" (click)="scrollAlFormulario()">+ Agregar otro ítem</button>
+      <button class="btn-finalizar-oc" (click)="finalizarOC()">Finalizar OC →</button>
+    </div>
+  </div>
+
+  <!-- Formulario agregar / editar -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <h3>{{ itemEditando ? 'Editar Ítem #' + itemEditando.nroLinea : 'Agregar Ítem' }}</h3>
+      <button class="btn-nuevo-producto" (click)="abrirModalProducto()" type="button">
+        + Producto del proveedor
+      </button>
+    </div>
+
+    <div class="form-grid">
+
+      <!-- Producto (filtrado por proveedor) -->
+      <div class="form-group">
+        <label>Producto</label>
+        <select [(ngModel)]="productoId" (ngModelChange)="onProductoChange()" [disabled]="cargandoCatalogos">
+          <option [value]="0">Sin producto</option>
+          <option *ngFor="let p of productos" [value]="p.productoId">
+            {{ p.productoNombre }} ({{ p.tipoProducto?.nombre }})
+          </option>
+        </select>
+        <span *ngIf="!cargandoCatalogos && productos.length === 0" class="aviso-sin-productos">
+          Sin productos registrados para este proveedor.
+          <button class="btn-link" (click)="abrirModalProducto()" type="button">Registrar uno</button>
+        </span>
+      </div>
+
+      <!-- Cuenta Contable — solo Activo Fijo -->
+      <div class="form-group" *ngIf="esActivoFijo">
+        <label>Cuenta Contable *</label>
+        <select [(ngModel)]="cuentaContableId">
+          <option [value]="0" disabled>Seleccionar...</option>
+          <option *ngFor="let cc of cuentasContables" [value]="cc.cuentaId">
+            {{ cc.codigo }} — {{ cc.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Concepto de Gasto — solo Gasto -->
+      <div class="form-group" *ngIf="esGasto">
+        <label>Concepto de Gasto *</label>
+        <select [(ngModel)]="conceptoGastoId">
+          <option [value]="0" disabled>Seleccionar...</option>
+          <option *ngFor="let cg of conceptosGasto" [value]="cg.conceptoGastoId">
+            {{ cg.codigo }} — {{ cg.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Proyecto (opcional) -->
+      <div class="form-group">
+        <label>Proyecto</label>
+        <select [(ngModel)]="proyectoId">
+          <option [value]="0">Sin proyecto</option>
+          <option *ngFor="let pr of proyectos" [value]="pr.proyectoId">
+            {{ pr.proyectoNombre }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Cantidad -->
+      <div class="form-group">
+        <label>Cantidad *</label>
+        <input type="number" [(ngModel)]="cantidad" min="0.001" step="0.001" placeholder="0.000" />
+      </div>
+
+      <!-- Precio Unitario -->
+      <div class="form-group">
+        <label>Precio Unitario *</label>
+        <input type="number" [(ngModel)]="precioUnitario" min="0" step="0.01" placeholder="0.00" />
+      </div>
+
+      <!-- Descuento % -->
+      <div class="form-group">
+        <label>Descuento %</label>
+        <input type="number" [(ngModel)]="descuentoPorcentaje" min="0" max="100" step="0.01" placeholder="0.00" />
+      </div>
+
+      <!-- Afecta IVA -->
+      <div class="form-group">
+        <label>Afecta IVA</label>
+        <div class="checkbox-row">
+          <input type="checkbox" [(ngModel)]="afectaIva" id="chkAfectaIva" />
+          <label for="chkAfectaIva" class="checkbox-label">Aplica IVA</label>
+        </div>
+      </div>
+
+      <!-- IVA % — solo si afecta IVA -->
+      <div class="form-group" *ngIf="afectaIva">
+        <label>IVA %</label>
+        <input type="number" [(ngModel)]="ivaPorcentaje" min="0" max="100" step="0.01" placeholder="19.00" />
+      </div>
+
+      <!-- Descripción — ancho completo -->
+      <div class="form-group descripcion">
+        <label>Descripción *</label>
+        <input type="text" [(ngModel)]="descripcion" maxlength="255" placeholder="Descripción del ítem" />
+      </div>
+
+      <!-- Observación — ancho completo -->
+      <div class="form-group descripcion">
+        <label>Observación</label>
+        <input type="text" [(ngModel)]="observacion" maxlength="255" placeholder="Observación (opcional)" />
+      </div>
+
+    </div>
+
+    <!-- Preview de cálculos -->
+    <div class="preview-totales" *ngIf="cantidad && precioUnitario">
+      <span>Neto: <strong>{{ subtotalNetoPreview | number:'1.2-2' }}</strong></span>
+      <span>IVA: <strong>{{ subtotalIvaPreview | number:'1.2-2' }}</strong></span>
+      <span>Total: <strong>{{ subtotalTotalPreview | number:'1.2-2' }}</strong></span>
+    </div>
+
+    <p *ngIf="errorForm" class="mensaje error">{{ errorForm }}</p>
+    <p *ngIf="exito" class="exito">{{ exito }}</p>
+
+    <div class="form-acciones">
+      <button class="btn-guardar" (click)="guardarItem()" [disabled]="guardando">
+        {{ guardando ? 'Guardando...' : (itemEditando ? 'Actualizar' : 'Agregar Ítem') }}
+      </button>
+      <button *ngIf="itemEditando" class="btn-cancelar" (click)="cancelarEdicion()">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal confirmación eliminar -->
+<div class="modal-overlay" *ngIf="itemAEliminar" (click)="cancelarEliminar()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3>Eliminar Ítem</h3>
+    <p>¿Estás seguro que deseas eliminar el ítem <strong>Nro {{ itemAEliminar.nroLinea }}</strong>?</p>
+    <p>{{ itemAEliminar.descripcion }}</p>
+    <p *ngIf="errorEliminar" class="mensaje error">{{ errorEliminar }}</p>
+    <div class="modal-acciones">
+      <button class="btn-cancelar-modal" (click)="cancelarEliminar()" [disabled]="eliminando">Cancelar</button>
+      <button class="btn-confirmar-eliminar" (click)="eliminar()" [disabled]="eliminando">
+        {{ eliminando ? 'Eliminando...' : 'Sí, eliminar' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal producto-proveedor -->
+<div class="modal-overlay" *ngIf="mostrarModalProducto">
+  <div class="modal modal-wide" (click)="$event.stopPropagation()">
+    <h3>Producto del proveedor</h3>
+    <p class="info-proveedor">{{ oc?.proveedor?.razonSocial }}</p>
+
+    <div class="modo-toggle">
+      <button [class.activo]="modoModal === 'vincular'" (click)="modoModal = 'vincular'" type="button">
+        Vincular existente
+      </button>
+      <button [class.activo]="modoModal === 'nuevo'" (click)="modoModal = 'nuevo'" type="button">
+        Crear nuevo
+      </button>
+    </div>
+
+    <!-- Vincular producto existente -->
+    <div *ngIf="modoModal === 'vincular'">
+      <ng-container *ngIf="productosNoVinculados.length > 0; else sinProductosDisponibles">
+        <div class="form-group">
+          <label>Seleccionar producto *</label>
+          <select [(ngModel)]="productoVincularId">
+            <option [value]="0" disabled>Seleccionar...</option>
+            <option *ngFor="let p of productosNoVinculados" [value]="p.productoId">
+              {{ p.productoNombre }} — {{ p.tipoProducto?.nombre }}
+            </option>
+          </select>
+        </div>
+      </ng-container>
+      <ng-template #sinProductosDisponibles>
+        <p class="aviso-modal">
+          No hay productos disponibles para vincular. Use "Crear nuevo" para registrar uno.
+        </p>
+      </ng-template>
+    </div>
+
+    <!-- Crear nuevo producto -->
+    <div *ngIf="modoModal === 'nuevo'" class="form-grid form-grid-modal">
+
+      <div class="form-group">
+        <label>Nombre *</label>
+        <input type="text" [(ngModel)]="formNuevoProducto.productoNombre" maxlength="255" placeholder="Nombre del producto" />
+      </div>
+
+      <div class="form-group">
+        <label>SKU</label>
+        <input type="text" [(ngModel)]="formNuevoProducto.sku" maxlength="100" placeholder="Código / SKU" />
+      </div>
+
+      <div class="form-group">
+        <label>Tipo de producto *</label>
+        <select [(ngModel)]="formNuevoProducto.tipoProductoId" (ngModelChange)="onTipoProductoModalChange()">
+          <option [value]="null" disabled>Seleccionar...</option>
+          <option *ngFor="let t of tiposProducto" [value]="t.tipoProductoId">
+            {{ t.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Marca</label>
+        <select [(ngModel)]="formNuevoProducto.marcaId">
+          <option [value]="null">Sin marca</option>
+          <option *ngFor="let m of marcas" [value]="m.marcaId">
+            {{ m.marcaNombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Unidad de medida</label>
+        <select [(ngModel)]="formNuevoProducto.uomId">
+          <option [value]="null">Sin unidad</option>
+          <option *ngFor="let u of uoms" [value]="u.uomId">
+            {{ u.codigo }} — {{ u.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group" *ngIf="esActivoFijoModal">
+        <label>Cuenta Contable *</label>
+        <select [(ngModel)]="formNuevoProducto.cuentaContableId">
+          <option [value]="null" disabled>Seleccionar...</option>
+          <option *ngFor="let cc of cuentasContables" [value]="cc.cuentaId">
+            {{ cc.codigo }} — {{ cc.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group" *ngIf="formNuevoProducto.tipoProductoId && !esActivoFijoModal">
+        <label>Concepto de Gasto *</label>
+        <select [(ngModel)]="formNuevoProducto.conceptoGastoId">
+          <option [value]="null" disabled>Seleccionar...</option>
+          <option *ngFor="let cg of conceptosGasto" [value]="cg.conceptoGastoId">
+            {{ cg.codigo }} — {{ cg.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group descripcion">
+        <label>Descripción</label>
+        <input type="text" [(ngModel)]="formNuevoProducto.descripcion" maxlength="255" placeholder="Descripción (opcional)" />
+      </div>
+
+    </div>
+
+    <p *ngIf="errorModalProducto" class="mensaje error" style="margin-top: 12px;">{{ errorModalProducto }}</p>
+
+    <div class="modal-acciones">
+      <button class="btn-cancelar-modal" (click)="cerrarModalProducto()" [disabled]="guardandoProducto">
+        Cancelar
+      </button>
+      <button class="btn-confirmar-modal" (click)="guardarModalProducto()" [disabled]="guardandoProducto">
+        {{ guardandoProducto ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</div>

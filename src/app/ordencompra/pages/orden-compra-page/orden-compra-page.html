@@ -1,0 +1,81 @@
+<div class="empresa-container">
+  <div class="empresa-header">
+    <div>
+      <h2>Órdenes de Compra</h2>
+      <p class="subtitulo">Listado de órdenes de compra registradas en el sistema</p>
+    </div>
+
+    <div class="header-acciones">
+      <div class="contador">
+        Total: <span>{{ ordenesCompra.length }}</span>
+      </div>
+      <a routerLink="nueva" class="btn-nueva-oc">+ Nueva OC</a>
+    </div>
+  </div>
+
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando órdenes de compra...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtroNumeroOrden" placeholder="Buscar por ID de OC"/>
+    </div>
+
+    <br>
+
+    <table *ngIf="ordenesCompra.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>OC ID</th>
+          <th>Empresa</th>
+          <th>Tipo OC</th>
+          <th>Fecha Emisión</th>
+          <th>Proveedor</th>
+          <th>Centro Gestión</th>
+          <th>Estado</th>
+          <th>Total</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let orden of ordenesCompraFiltradas">
+          <td>{{ orden.ocId }}</td>
+          <td>{{ orden.empresa?.razonSocial }}</td>
+          <td>{{ orden.tipoOc?.nombre }}</td>
+          <td>{{ orden.fechaEmision }}</td>
+          <td>{{ orden.proveedor?.razonSocial }}</td>
+          <td>{{ orden.centroGestion?.nombre }}</td>
+          <td>
+            <span class="estado">{{ orden.estado?.nombre }}</span>
+          </td>
+          <td>{{ orden.total | number:'1.2-2' }}</td>
+          <td class="acciones-col">
+            <a [routerLink]="[orden.ocId, 'items']" class="btn-editar">Ítems</a>
+            <a [routerLink]="[orden.ocId, 'editar']" class="btn-editar">Editar</a>
+            <button class="btn-eliminar" (click)="confirmarEliminar(orden)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && ordenesCompra.length === 0" class="mensaje">
+      No hay órdenes de compra registradas.
+    </p>
+  </div>
+</div>
+
+<!-- Modal confirmación eliminar -->
+<div class="modal-overlay" *ngIf="ocAEliminar" (click)="cancelarEliminar()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3>Eliminar Orden de Compra</h3>
+    <p>¿Estás seguro que deseas eliminar la OC <strong>#{{ ocAEliminar.ocId }}</strong>?</p>
+    <p class="modal-detalle">{{ ocAEliminar.proveedor?.razonSocial }} — {{ ocAEliminar.empresa?.razonSocial }}</p>
+    <p *ngIf="errorEliminar" class="mensaje error">{{ errorEliminar }}</p>
+    <div class="modal-acciones">
+      <button class="btn-cancelar-modal" (click)="cancelarEliminar()" [disabled]="eliminando">Cancelar</button>
+      <button class="btn-confirmar-eliminar" (click)="eliminar()" [disabled]="eliminando">
+        {{ eliminando ? 'Eliminando...' : 'Sí, eliminar' }}
+      </button>
+    </div>
+  </div>
+</div>

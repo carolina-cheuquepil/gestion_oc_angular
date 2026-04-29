@@ -1,0 +1,92 @@
+<div class="empresa-container">
+
+  <!-- Header -->
+  <div class="empresa-header">
+    <div>
+      <h2>Contactos</h2>
+      <p class="subtitulo">Catálogo de contactos registrados en el sistema</p>
+    </div>
+    <div class="header-acciones">
+      <div class="contador">Total: <span>{{ contactos.length }}</span></div>
+      <button class="btn-nuevo" (click)="nuevo()">+ Nuevo Contacto</button>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando contactos...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtro" placeholder="Buscar por nombre, apellido o email" />
+    </div>
+
+    <br />
+
+    <table *ngIf="!cargando && contactos.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>Email</th>
+          <th>Celular</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of contactosFiltrados">
+          <td>{{ c.contactoId }}</td>
+          <td>{{ c.nombres }}</td>
+          <td>{{ c.apellidos }}</td>
+          <td>{{ c.email || '—' }}</td>
+          <td>{{ c.celular || '—' }}</td>
+          <td class="acciones-cell">
+            <button class="btn-editar" (click)="editar(c)">Editar</button>
+            <button class="btn-eliminar" (click)="eliminar(c)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && contactos.length === 0" class="mensaje">
+      No hay contactos registrados.
+    </p>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="mostrarModal" (click)="cerrarModal()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()">
+    <h3>{{ contactoEditandoId ? 'Editar Contacto' : 'Nuevo Contacto' }}</h3>
+    <p *ngIf="errorModal" class="mensaje error">{{ errorModal }}</p>
+
+    <form (ngSubmit)="guardar()">
+      <div class="campos-fila">
+        <div class="campo">
+          <label>Nombres <span class="requerido">*</span></label>
+          <input type="text" [(ngModel)]="form.nombres" name="nombres" required />
+        </div>
+        <div class="campo">
+          <label>Apellidos <span class="requerido">*</span></label>
+          <input type="text" [(ngModel)]="form.apellidos" name="apellidos" required />
+        </div>
+      </div>
+      <div class="campo">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="form.email" name="email" />
+      </div>
+      <div class="campo">
+        <label>Celular</label>
+        <input type="text" [(ngModel)]="form.celular" name="celular" />
+      </div>
+      <div class="modal-botones">
+        <button type="button" class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn-guardar" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : (contactoEditandoId ? 'Guardar cambios' : 'Crear Contacto') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

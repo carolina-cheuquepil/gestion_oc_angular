@@ -1,0 +1,54 @@
+<div class="empresa-container">
+  <div class="empresa-header">
+    <div>
+      <h2>Unidades de Medida</h2>
+      <p class="subtitulo">Listado de unidades de medida registradas en el sistema</p>
+    </div>
+
+    <div class="contador">
+      Total: <span>{{ uoms.length }}</span>
+    </div>
+  </div>
+
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando unidades de medida...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtro" placeholder="Buscar por código o nombre" />
+    </div>
+
+    <br />
+
+    <table *ngIf="!cargando && uoms.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let uom of uomsFiltrados">
+          <td>{{ uom.uomId }}</td>
+          <td>{{ uom.codigo }}</td>
+          <td>{{ uom.nombre }}</td>
+          <td>
+            <span
+              class="estado"
+              [class.activa]="uom.activo"
+              [class.inactiva]="!uom.activo"
+            >
+              {{ uom.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && uoms.length === 0" class="mensaje">
+      No hay unidades de medida registradas.
+    </p>
+  </div>
+</div>

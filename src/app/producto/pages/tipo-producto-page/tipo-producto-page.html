@@ -1,0 +1,54 @@
+<div class="empresa-container">
+  <div class="empresa-header">
+    <div>
+      <h2>Tipos de Producto</h2>
+      <p class="subtitulo">Listado de tipos de producto registrados en el sistema</p>
+    </div>
+
+    <div class="contador">
+      Total: <span>{{ tiposProducto.length }}</span>
+    </div>
+  </div>
+
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando tipos de producto...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtro" placeholder="Buscar por código o nombre" />
+    </div>
+
+    <br />
+
+    <table *ngIf="!cargando && tiposProducto.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let tipo of tiposProductoFiltrados">
+          <td>{{ tipo.tipoProductoId }}</td>
+          <td>{{ tipo.codigo }}</td>
+          <td>{{ tipo.nombre }}</td>
+          <td>
+            <span
+              class="estado"
+              [class.activa]="tipo.activo"
+              [class.inactiva]="!tipo.activo"
+            >
+              {{ tipo.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && tiposProducto.length === 0" class="mensaje">
+      No hay tipos de producto registrados.
+    </p>
+  </div>
+</div>

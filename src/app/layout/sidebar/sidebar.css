@@ -1,0 +1,25 @@
+.sidebar {
+  width: 220px;
+  background: #1F3C88;
+  color: white;
+  padding-top: 20px;
+  flex-shrink: 0;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  text-decoration: none;
+  padding: 10px;
+}
+
+.item:hover {
+  background: #579712;
+}

@@ -1,0 +1,583 @@
+.empresa-container {
+  padding: 24px;
+}
+
+.empresa-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.empresa-header h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.subtitulo {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.header-acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-volver {
+  padding: 10px 18px;
+  background-color: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.btn-volver:hover {
+  background-color: #e5e7eb;
+}
+
+.empresa-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+
+.tabla-empresas {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-empresas thead {
+  background-color: #f8fafc;
+}
+
+.tabla-empresas th {
+  text-align: left;
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #374151;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tabla-empresas td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #111827;
+  font-size: 14px;
+}
+
+.tabla-empresas tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.tabla-empresas tfoot td {
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2937;
+  border-top: 2px solid #e5e7eb;
+  background-color: #f8fafc;
+}
+
+.acciones-col {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-editar {
+  padding: 5px 12px;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-editar:hover {
+  background-color: #dbeafe;
+}
+
+.btn-eliminar {
+  padding: 5px 12px;
+  background-color: #fff1f2;
+  color: #be123c;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-eliminar:hover {
+  background-color: #ffe4e6;
+}
+
+.mensaje {
+  margin: 0;
+  font-size: 15px;
+  color: #4b5563;
+}
+
+.mensaje.error {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+/* Formulario nuevo/editar item */
+.form-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.form-card h3 {
+  margin: 0 0 20px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-group input,
+.form-group select {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #111827;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.form-group.descripcion {
+  grid-column: 1 / -1;
+}
+
+.form-acciones {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-guardar {
+  padding: 10px 22px;
+  background-color: #1d4ed8;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-guardar:hover:not(:disabled) {
+  background-color: #1e40af;
+}
+
+.btn-guardar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-cancelar {
+  padding: 10px 22px;
+  background-color: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-cancelar:hover {
+  background-color: #e5e7eb;
+}
+
+.exito {
+  color: #166534;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 14px;
+  padding: 28px 32px;
+  width: 420px;
+  max-width: 90vw;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+
+.modal h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.modal p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #374151;
+}
+
+.modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-cancelar-modal {
+  padding: 8px 18px;
+  background-color: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-cancelar-modal:hover:not(:disabled) {
+  background-color: #e5e7eb;
+}
+
+.btn-confirmar-eliminar {
+  padding: 8px 18px;
+  background-color: #be123c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-confirmar-eliminar:hover:not(:disabled) {
+  background-color: #9f1239;
+}
+
+.btn-confirmar-eliminar:disabled,
+.btn-cancelar-modal:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Checkbox */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: auto;
+  cursor: pointer;
+  padding: 0;
+}
+
+.checkbox-label {
+  font-weight: 400;
+  cursor: pointer;
+}
+
+/* Encabezado del formulario con botón de acción */
+.form-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.form-card-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.btn-nuevo-producto {
+  padding: 8px 14px;
+  background-color: #f0fdf4;
+  color: #166534;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+}
+
+.btn-nuevo-producto:hover {
+  background-color: #dcfce7;
+}
+
+/* Aviso y enlace inline bajo el select de producto */
+.aviso-sin-productos {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.btn-link:hover {
+  color: #1e40af;
+}
+
+/* Modal ancho para producto-proveedor */
+.modal-wide {
+  width: 620px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* Toggle de modo en el modal */
+.modo-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.modo-toggle button {
+  padding: 7px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: #f9fafb;
+  color: #374151;
+  transition: all 0.2s;
+}
+
+.modo-toggle button.activo {
+  background-color: #1d4ed8;
+  color: #fff;
+  border-color: #1d4ed8;
+}
+
+.modo-toggle button:not(.activo):hover {
+  background-color: #e5e7eb;
+}
+
+/* Grid compacto dentro del modal */
+.form-grid-modal {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  margin-bottom: 0;
+}
+
+/* Texto de aviso dentro del modal */
+.aviso-modal {
+  font-size: 14px;
+  color: #6b7280;
+  padding: 12px;
+  background-color: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  margin: 0;
+}
+
+/* Subtítulo del proveedor en el modal */
+.info-proveedor {
+  font-size: 13px;
+  color: #6b7280;
+  margin: -4px 0 14px;
+}
+
+/* Botón confirmar del modal (azul) */
+.btn-confirmar-modal {
+  padding: 8px 18px;
+  background-color: #1d4ed8;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-confirmar-modal:hover:not(:disabled) {
+  background-color: #1e40af;
+}
+
+.btn-confirmar-modal:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Preview de cálculos */
+.preview-totales {
+  display: flex;
+  gap: 24px;
+  padding: 12px 16px;
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #0369a1;
+  flex-wrap: wrap;
+}
+
+.preview-totales strong {
+  color: #0c4a6e;
+}
+
+/* Barra de acciones post-primer ítem */
+.acciones-oc-card {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 14px;
+  padding: 18px 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.acciones-oc-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.acciones-oc-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background-color: #16a34a;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.acciones-oc-titulo {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #14532d;
+}
+
+.acciones-oc-subtitulo {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #166534;
+}
+
+.acciones-oc-botones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-agregar-item {
+  padding: 10px 20px;
+  background-color: #ffffff;
+  color: #1d4ed8;
+  border: 1.5px solid #1d4ed8;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-agregar-item:hover {
+  background-color: #eff6ff;
+}
+
+.btn-finalizar-oc {
+  padding: 10px 20px;
+  background-color: #16a34a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-finalizar-oc:hover {
+  background-color: #15803d;
+}

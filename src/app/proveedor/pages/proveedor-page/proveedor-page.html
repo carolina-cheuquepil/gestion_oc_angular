@@ -1,0 +1,208 @@
+<div class="empresa-container">
+
+  <!-- Header -->
+  <div class="empresa-header">
+    <div>
+      <h2>Proveedores</h2>
+      <p class="subtitulo">Listado de proveedores registrados en el sistema</p>
+    </div>
+    <div class="header-acciones">
+      <div class="contador">Total: <span>{{ proveedores.length }}</span></div>
+      <button class="btn-nuevo" (click)="nuevoProveedor()">+ Nuevo Proveedor</button>
+    </div>
+  </div>
+
+  <!-- Tabla proveedores -->
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando proveedores...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtroRazonSocial" placeholder="Buscar por nombre o razón social" />
+    </div>
+
+    <br />
+
+    <table *ngIf="!cargando && proveedores.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Razón Social</th>
+          <th>RUT</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of proveedoresFiltrados" [class.fila-activa]="proveedorSeleccionado?.proveedorId === p.proveedorId">
+          <td>{{ p.proveedorId }}</td>
+          <td>{{ p.nombre }}</td>
+          <td>{{ p.razonSocial }}</td>
+          <td>{{ rutFormateado(p) }}</td>
+          <td>
+            <span class="estado" [class.activa]="p.activa" [class.inactiva]="!p.activa">
+              {{ p.activa ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td class="acciones-cell">
+            <button class="btn-contactos" (click)="verContactos(p)">
+              {{ proveedorSeleccionado?.proveedorId === p.proveedorId ? 'Ocultar' : 'Contactos' }}
+            </button>
+            <button class="btn-editar" (click)="editarProveedor(p)">Editar</button>
+            <button class="btn-eliminar" (click)="eliminarProveedor(p)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && proveedores.length === 0" class="mensaje">
+      No hay proveedores registrados.
+    </p>
+  </div>
+
+  <!-- Panel contactos -->
+  <div class="empresa-card contactos-card" *ngIf="proveedorSeleccionado">
+    <div class="contactos-header">
+      <div>
+        <h3>Contactos — {{ proveedorSeleccionado.razonSocial }}</h3>
+        <p class="subtitulo">{{ contactos.length }} contacto(s) registrado(s)</p>
+      </div>
+      <button class="btn-nuevo" (click)="nuevoContacto(proveedorSeleccionado)">+ Agregar Contacto</button>
+    </div>
+
+    <p *ngIf="cargandoContactos" class="mensaje">Cargando contactos...</p>
+    <p *ngIf="errorContactos" class="mensaje error">{{ errorContactos }}</p>
+
+    <table *ngIf="!cargandoContactos && contactos.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>Email</th>
+          <th>Celular</th>
+          <th>Principal</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let pc of contactos">
+          <td>{{ pc.contacto.nombres }}</td>
+          <td>{{ pc.contacto.apellidos }}</td>
+          <td>{{ pc.contacto.email || '—' }}</td>
+          <td>{{ pc.contacto.celular || '—' }}</td>
+          <td>
+            <span class="badge-principal" *ngIf="pc.esPrincipal">Principal</span>
+            <span *ngIf="!pc.esPrincipal">—</span>
+          </td>
+          <td>
+            <span class="estado" [class.activa]="pc.activo" [class.inactiva]="!pc.activo">
+              {{ pc.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td class="acciones-cell">
+            <button class="btn-editar" (click)="editarContacto(proveedorSeleccionado!, pc)">Editar</button>
+            <button class="btn-eliminar" (click)="eliminarContacto(proveedorSeleccionado!, pc)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargandoContactos && contactos.length === 0" class="mensaje">
+      Este proveedor no tiene contactos. Agrega el primero.
+    </p>
+  </div>
+
+</div>
+
+<!-- Modal Proveedor -->
+<div class="modal-overlay" *ngIf="mostrarModalProveedor" (click)="cerrarModalProveedor()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()">
+    <h3>{{ proveedorEditandoId ? 'Editar Proveedor' : 'Nuevo Proveedor' }}</h3>
+    <p *ngIf="errorModalProveedor" class="mensaje error">{{ errorModalProveedor }}</p>
+
+    <form (ngSubmit)="guardarProveedor()">
+      <div class="campo">
+        <label>Nombre <span class="requerido">*</span></label>
+        <input type="text" [(ngModel)]="formProveedor.nombre" name="nombre" required />
+      </div>
+      <div class="campo">
+        <label>Razón Social <span class="requerido">*</span></label>
+        <input type="text" [(ngModel)]="formProveedor.razonSocial" name="razonSocial" required />
+      </div>
+      <div class="campos-fila">
+        <div class="campo">
+          <label>RUT (número) <span class="requerido">*</span></label>
+          <input type="number" [(ngModel)]="formProveedor.rutNumero" name="rutNumero" required min="1" />
+        </div>
+        <div class="campo campo-dv">
+          <label>DV <span class="requerido">*</span></label>
+          <input type="text" [(ngModel)]="formProveedor.rutDv" name="rutDv" required maxlength="1" />
+        </div>
+      </div>
+      <div class="campo campo-check">
+        <label>
+          <input type="checkbox" [(ngModel)]="formProveedor.activa" name="activa" />
+          Activo
+        </label>
+      </div>
+      <div class="modal-botones">
+        <button type="button" class="btn-cancelar" (click)="cerrarModalProveedor()">Cancelar</button>
+        <button type="submit" class="btn-guardar" [disabled]="guardandoProveedor">
+          {{ guardandoProveedor ? 'Guardando...' : (proveedorEditandoId ? 'Guardar cambios' : 'Crear Proveedor') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Contacto -->
+<div class="modal-overlay" *ngIf="mostrarModalContacto" (click)="cerrarModalContacto()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()">
+    <h3>{{ contactoEditandoId ? 'Editar Contacto' : 'Agregar Contacto' }}</h3>
+    <p class="modal-subtitulo" *ngIf="proveedorParaContacto">{{ proveedorParaContacto.razonSocial }}</p>
+    <p *ngIf="errorModalContacto" class="mensaje error">{{ errorModalContacto }}</p>
+
+    <form (ngSubmit)="guardarContacto()">
+      <div class="campos-fila">
+        <div class="campo">
+          <label>Nombres <span class="requerido">*</span></label>
+          <input type="text" [(ngModel)]="formContacto.nombres" name="nombres" required />
+        </div>
+        <div class="campo">
+          <label>Apellidos <span class="requerido">*</span></label>
+          <input type="text" [(ngModel)]="formContacto.apellidos" name="apellidos" required />
+        </div>
+      </div>
+      <div class="campo">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="formContacto.email" name="email" />
+      </div>
+      <div class="campo">
+        <label>Celular</label>
+        <input type="text" [(ngModel)]="formContacto.celular" name="celular" />
+      </div>
+      <div class="campos-fila campos-checks">
+        <div class="campo campo-check">
+          <label>
+            <input type="checkbox" [(ngModel)]="formContacto.esPrincipal" name="esPrincipal" />
+            Contacto principal
+          </label>
+        </div>
+        <div class="campo campo-check">
+          <label>
+            <input type="checkbox" [(ngModel)]="formContacto.activo" name="activo" />
+            Activo
+          </label>
+        </div>
+      </div>
+      <div class="modal-botones">
+        <button type="button" class="btn-cancelar" (click)="cerrarModalContacto()">Cancelar</button>
+        <button type="submit" class="btn-guardar" [disabled]="guardandoContacto">
+          {{ guardandoContacto ? 'Guardando...' : (contactoEditandoId ? 'Guardar cambios' : 'Agregar Contacto') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

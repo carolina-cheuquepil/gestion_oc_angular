@@ -1,0 +1,54 @@
+<div class="empresa-container">
+  <div class="empresa-header">
+    <div>
+      <h2>Centros de Gestión</h2>
+      <p class="subtitulo">Listado de centros de gestión registrados en el sistema</p>
+    </div>
+
+    <div class="contador">
+      Total: <span>{{ centrosGestion.length }}</span>
+    </div>
+  </div>
+
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando centros de gestión...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtroNombre" placeholder="Buscar por nombre"/>
+    </div>
+
+    <br>
+
+    <table *ngIf="centrosGestion.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let centro of centrosGestionFiltrados">
+          <td>{{ centro.centroGestionId }}</td>
+          <td>{{ centro.codigo }}</td>
+          <td>{{ centro.nombre }}</td>
+          <td>
+            <span
+              class="estado"
+              [class.activa]="centro.activo"
+              [class.inactiva]="!centro.activo"
+            >
+              {{ centro.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && centrosGestion.length === 0" class="mensaje">
+      No hay centros de gestión registrados.
+    </p>
+  </div>
+</div>

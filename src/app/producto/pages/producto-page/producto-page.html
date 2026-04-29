@@ -1,0 +1,138 @@
+<div class="empresa-container">
+  <div class="empresa-header">
+    <div>
+      <h2>Productos</h2>
+      <p class="subtitulo">Listado de productos registrados en el sistema</p>
+    </div>
+
+    <div class="header-acciones">
+      <div class="contador">
+        Total: <span>{{ productos.length }}</span>
+      </div>
+      <button class="btn-nuevo" (click)="nuevo()">+ Nuevo Producto</button>
+    </div>
+  </div>
+
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando productos...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtro" placeholder="Buscar por nombre, SKU o marca" />
+    </div>
+
+    <br />
+
+    <table *ngIf="!cargando && productos.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Marca</th>
+          <th>Cuenta Contable</th>
+          <th>Concepto Gasto</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let producto of productosFiltrados">
+          <td>{{ producto.productoId }}</td>
+          <td>{{ producto.productoNombre }}</td>
+          <td class="descripcion-cell" [title]="producto.descripcion">{{ producto.descripcion }}</td>
+          <td>{{ producto.marca?.marcaNombre ?? '—' }}</td>
+          <td>{{ producto.cuentaContable ? producto.cuentaContable.codigo + ' - ' + producto.cuentaContable.nombre : '—' }}</td>
+          <td>{{ producto.conceptoGasto ? producto.conceptoGasto.codigo + ' - ' + producto.conceptoGasto.nombre : '—' }}</td>
+          <td class="acciones-cell">
+            <button class="btn-editar" (click)="editar(producto)">Editar</button>
+            <button class="btn-eliminar" (click)="eliminar(producto.productoId)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && productos.length === 0" class="mensaje">
+      No hay productos registrados.
+    </p>
+  </div>
+</div>
+
+<!-- Modal crear / editar -->
+<div class="modal-overlay" *ngIf="mostrarModal" (click)="cerrarModal()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()">
+    <h3>{{ productoEditandoId ? 'Editar Producto' : 'Nuevo Producto' }}</h3>
+
+    <p *ngIf="errorModal" class="mensaje error">{{ errorModal }}</p>
+
+    <form (ngSubmit)="guardarEdicion()">
+      <div class="campo">
+        <label>Nombre <span class="requerido">*</span></label>
+        <input type="text" [(ngModel)]="formEditar.productoNombre" name="productoNombre" required />
+      </div>
+
+      <div class="campo">
+        <label>Descripción</label>
+        <input type="text" [(ngModel)]="formEditar.descripcion" name="descripcion" />
+      </div>
+
+      <div class="campo">
+        <label>SKU</label>
+        <input type="text" [(ngModel)]="formEditar.sku" name="sku" />
+      </div>
+
+      <div class="campo">
+        <label>Tipo de Producto <span class="requerido">*</span></label>
+        <select [(ngModel)]="formEditar.tipoProductoId" name="tipoProductoId" required
+                (ngModelChange)="onTipoProductoChange()">
+          <option [ngValue]="null" disabled>— Seleccionar —</option>
+          <option *ngFor="let tipo of tiposProducto" [ngValue]="tipo.tipoProductoId">{{ tipo.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Marca</label>
+        <select [(ngModel)]="formEditar.marcaId" name="marcaId">
+          <option [ngValue]="null">— Sin marca —</option>
+          <option *ngFor="let marca of marcas" [ngValue]="marca.marcaId">{{ marca.marcaNombre }}</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Unidad de Medida</label>
+        <select [(ngModel)]="formEditar.uomId" name="uomId">
+          <option [ngValue]="null">— Sin UOM —</option>
+          <option *ngFor="let uom of uoms" [ngValue]="uom.uomId">{{ uom.nombre }}</option>
+        </select>
+      </div>
+
+      <!-- Cuenta Contable: solo Activo Fijo -->
+      <div class="campo" *ngIf="formEsActivoFijo">
+        <label>Cuenta Contable <span class="requerido">*</span></label>
+        <select [(ngModel)]="formEditar.cuentaContableId" name="cuentaContableId">
+          <option [ngValue]="null">— Sin cuenta contable —</option>
+          <option *ngFor="let cuenta of cuentasContables" [ngValue]="cuenta.cuentaId">
+            {{ cuenta.codigo }} - {{ cuenta.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Concepto de Gasto: Accesorio, Servicios y cualquier otro tipo -->
+      <div class="campo" *ngIf="formEditar.tipoProductoId && !formEsActivoFijo">
+        <label>Concepto de Gasto <span class="requerido">*</span></label>
+        <select [(ngModel)]="formEditar.conceptoGastoId" name="conceptoGastoId">
+          <option [ngValue]="null">— Sin concepto de gasto —</option>
+          <option *ngFor="let concepto of conceptosGasto" [ngValue]="concepto.conceptoGastoId">
+            {{ concepto.codigo }} - {{ concepto.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="modal-botones">
+        <button type="button" class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn-guardar" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : (productoEditandoId ? 'Guardar cambios' : 'Crear Producto') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

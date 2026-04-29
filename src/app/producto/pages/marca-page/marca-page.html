@@ -1,0 +1,42 @@
+<div class="empresa-container">
+  <div class="empresa-header">
+    <div>
+      <h2>Marcas</h2>
+      <p class="subtitulo">Listado de marcas registradas en el sistema</p>
+    </div>
+
+    <div class="contador">
+      Total: <span>{{ marcas.length }}</span>
+    </div>
+  </div>
+
+  <div class="empresa-card">
+    <p *ngIf="cargando" class="mensaje">Cargando marcas...</p>
+    <p *ngIf="error" class="mensaje error">{{ error }}</p>
+
+    <div class="buscador">
+      <input type="text" [(ngModel)]="filtro" placeholder="Buscar por nombre" />
+    </div>
+
+    <br />
+
+    <table *ngIf="!cargando && marcas.length > 0" class="tabla-empresas">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let marca of marcasFiltradas">
+          <td>{{ marca.marcaId }}</td>
+          <td>{{ marca.marcaNombre }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="!cargando && marcas.length === 0" class="mensaje">
+      No hay marcas registradas.
+    </p>
+  </div>
+</div>

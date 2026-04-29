@@ -1,0 +1,38 @@
+.header {
+  height: 60px;
+  background: #FFFFFF;
+  color: #1F3C88;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 2px solid #7ED321;
+  position: relative;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 1;
+}
+
+.left img {
+  height: 30px;
+}
+
+.title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  font-size: 18px;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  z-index: 1;
+}

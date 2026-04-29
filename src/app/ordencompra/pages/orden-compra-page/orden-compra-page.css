@@ -1,0 +1,249 @@
+.empresa-container {
+  padding: 24px;
+}
+
+.empresa-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.empresa-header h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.subtitulo {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.header-acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contador {
+  background-color: #f3f4f6;
+  color: #374151;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.contador span {
+  color: #1d4ed8;
+}
+
+.btn-nueva-oc {
+  padding: 10px 18px;
+  background-color: #1d4ed8;
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.btn-nueva-oc:hover {
+  background-color: #1e40af;
+}
+
+.empresa-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+.buscador input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #111827;
+  width: 280px;
+}
+
+.buscador input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.tabla-empresas {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-empresas thead {
+  background-color: #f8fafc;
+}
+
+.tabla-empresas th {
+  text-align: left;
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #374151;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tabla-empresas td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #111827;
+  font-size: 14px;
+}
+
+.tabla-empresas tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.estado {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: #fef9c3;
+  color: #854d0e;
+}
+
+.acciones-col {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-editar {
+  padding: 5px 12px;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.btn-editar:hover {
+  background-color: #dbeafe;
+}
+
+.btn-eliminar {
+  padding: 5px 12px;
+  background-color: #fff1f2;
+  color: #be123c;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-eliminar:hover {
+  background-color: #ffe4e6;
+}
+
+.mensaje {
+  margin: 0;
+  font-size: 15px;
+  color: #4b5563;
+}
+
+.mensaje.error {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 14px;
+  padding: 28px 32px;
+  width: 420px;
+  max-width: 90vw;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+
+.modal h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.modal p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #374151;
+}
+
+.modal-detalle {
+  font-size: 13px !important;
+  color: #6b7280 !important;
+}
+
+.modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-cancelar-modal {
+  padding: 8px 18px;
+  background-color: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-cancelar-modal:hover:not(:disabled) {
+  background-color: #e5e7eb;
+}
+
+.btn-confirmar-eliminar {
+  padding: 8px 18px;
+  background-color: #be123c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-confirmar-eliminar:hover:not(:disabled) {
+  background-color: #9f1239;
+}
+
+.btn-confirmar-eliminar:disabled,
+.btn-cancelar-modal:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
